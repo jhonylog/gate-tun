@@ -6,6 +6,11 @@
 <script>
 var GH_HOST="jhonylog.github.io",GH_REPO="gate-tun";
 var SRC="https://"+GH_HOST+"/"+GH_REPO+"/tunnel.json";
+function getTok(){
+  var q=new URLSearchParams(location.search);
+  var h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  return q.get("t")||q.get("token")||h.get("t")||h.get("token")||"";
+}
 function loadJson(u){
   return fetch(u+"?t="+Date.now(),{cache:"no-store"})
     .then(function(r){ return r.json(); });
@@ -15,7 +20,9 @@ loadJson(SRC).catch(function(){ return loadJson("./tunnel.json"); })
     var u=d.url||"";
     if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u))
       throw new Error("URL tunnel kosong/tidak valid");
-    document.getElementById("go").href=u+"/";
+    var tk=getTok(),enc=tk?encodeURIComponent(tk):"";
+    var dst=u+"/"+(enc?"?t="+enc+"#t="+enc:"");
+    document.getElementById("go").href=dst;
     document.getElementById("st").textContent="Aktif: "+u;
   }).catch(function(e){
     document.getElementById("st").textContent=String(e);
