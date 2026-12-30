@@ -4,16 +4,20 @@
 <p id="st">Memuat URL tunnel...</p>
 <a id="go" href="#" rel="noopener">Buka Dashboard</a>
 <script>
-var SRC="./tunnel.json";
-fetch(SRC+"?t="+Date.now(),{cache:"no-store"}).then(function(r){
-  return r.json();
-}).then(function(d){
-  var u=d.url||"";
-  if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u))
-    throw new Error("URL tunnel kosong/tidak valid");
-  document.getElementById("go").href=u+"/";
-  document.getElementById("st").textContent="Aktif: "+u;
-}).catch(function(e){
-  document.getElementById("st").textContent=String(e);
-});
+var GH_HOST="jhonylog.github.io",GH_REPO="gate-tun";
+var SRC="https://"+GH_HOST+"/"+GH_REPO+"/tunnel.json";
+function loadJson(u){
+  return fetch(u+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){ return r.json(); });
+}
+loadJson(SRC).catch(function(){ return loadJson("./tunnel.json"); })
+  .then(function(d){
+    var u=d.url||"";
+    if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u))
+      throw new Error("URL tunnel kosong/tidak valid");
+    document.getElementById("go").href=u+"/";
+    document.getElementById("st").textContent="Aktif: "+u;
+  }).catch(function(e){
+    document.getElementById("st").textContent=String(e);
+  });
 </script></body></html>
